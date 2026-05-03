@@ -9,9 +9,13 @@ const nextPort = config.getRawConfig().server.next_port;
 
 export async function createNextServer() {
     //   const app = next({ dev });
+    const isDev = process.env.ENVIRONMENT !== "prod";
     const app = next({
-        dev: process.env.ENVIRONMENT !== "prod",
-        turbopack: true
+        dev: isDev,
+        ...(isDev && { turbopack: true }),
+        ...(process.env.NEXT_DIST_DIR && {
+            conf: { distDir: process.env.NEXT_DIST_DIR }
+        })
     });
     const handle = app.getRequestHandler();
 
